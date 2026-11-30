@@ -1303,6 +1303,7 @@ UINT TooieRandoDlg::DecompressGameThread( LPVOID pParam )
 				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0x8350, 0xC568, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
 				dlg->m_progressBar.SetPos(25);
 				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0xC9B4, 0xCA00, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
+				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0xCD60, 0x11A20, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
 				int coreSize = 0;
 				DecompressZLibAtPosition(gameNameStr, dlg, strROMPath, dlg->core1Start,BANJOTOOIE,coreSize);
 				dlg->core2Start = dlg->core1Start + coreSize;
