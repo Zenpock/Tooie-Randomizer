@@ -3569,7 +3569,7 @@ void TooieRandoDlg::RandomizeElements()
 	CreateTempFile(gcnewPauseFileLocation);
 	CString editableFile = TooieRandoDlg::GetTempFileString(gcnewPauseFileLocation);
 	//Make sure to update Address if gcnewpause is changed
-	ReplaceFileDataAtAddress(0x2870, editableFile, Version.length(), (unsigned char*)Version.c_str());
+	ReplaceFileDataAtAddress(0x2880, editableFile, Version.length(), (unsigned char*)Version.c_str());
 	InjectFile(editableFile, files["gcnewpause"].first);
 
 	//Add the seed to the crash screen
