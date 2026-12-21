@@ -26,6 +26,9 @@ std::vector <int> MoveIDs; //Vector of all of the moveIDs that are currently sho
 
 CString lastSavePath = "";
 int selectedGroup = -1;
+
+std::vector <int> previousGroups;
+
 int selectedRequirementSet = -1;
 LogicCreator::LogicCreator(CWnd* pParent) : CDialog(LogicCreator::IDD)
 {
@@ -121,6 +124,7 @@ BEGIN_MESSAGE_MAP(LogicCreator, CDialog)
 	ON_CBN_EDITCHANGE(IDC_REQUIRED_MOVE_SELECTION, &LogicCreator::OnEditchangeRequiredMoveSelection)
 	ON_CBN_EDITCHANGE(IDC_REQUIRED_KEY_SELECTION, &LogicCreator::OnEditchangeRequiredKeySelection)
 	ON_BN_CLICKED(IDC_INCIDENTAL_CHECK, &LogicCreator::OnBnClickedIncidentalCheck)
+	ON_BN_CLICKED(IDC_BACK_BUTTON, &LogicCreator::OnBnClickedBackButton)
 END_MESSAGE_MAP()
 BOOL LogicCreator::OnInitDialog()
 {
@@ -435,7 +439,6 @@ void LogicCreator::UpdateGroupSelector()
 /// <param name="pResult"></param>
 void LogicCreator::OnDblclkLogicGroupList(NMHDR* pNMHDR, LRESULT* pResult)
 {
-	selectedGroup = -1;
 	if (LogicGroups.size() > 0)
 	{
 		LPNMITEMACTIVATE pNMItemActivate = reinterpret_cast<LPNMITEMACTIVATE>(pNMHDR);
@@ -490,10 +493,17 @@ void LogicCreator::SelectGroupByPointer(LogicGroup* selectedLogicGroup)
 	}
 }
 
-void LogicCreator::SelectGroupByIndex(int newSelection)
+void LogicCreator::SelectGroupByIndex(int newSelection, bool save)
 {
 	if(LogicGroups.count(newSelection)>0)
 	{
+		if (save)
+		{
+			if (LogicGroups.count(selectedGroup) > 0)
+			{
+				previousGroups.push_back(selectedGroup);
+			}
+		}
 		selectedGroup = newSelection;
 	}
 	if (selectedGroup != -1 && LogicGroups.count(selectedGroup) > 0)
@@ -1361,4 +1371,16 @@ void LogicCreator::UpdateIncidentalCheck()
 	{
 		IncidentalCheckBox.SetCheck(LogicGroups[selectedGroup].Requirements[selectedRequirementSet].Incidental);
 	}
+}
+
+void LogicCreator::OnBnClickedBackButton()
+{
+	while (previousGroups.size() > 0 && LogicGroups.count(previousGroups.back()) == 0)
+	{
+		previousGroups.pop_back();
+	}
+	if (previousGroups.size() == 0)
+		return;
+	SelectGroupByIndex(previousGroups.back(),false);
+	previousGroups.pop_back();
 }

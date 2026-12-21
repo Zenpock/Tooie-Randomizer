@@ -18,6 +18,7 @@
 #define IDC_DECOMPRESSFILEBUTTON        1000
 #define IDC_PLANDO_BUTTON               1000
 #define IDC_RESET_PLANDO                1000
+#define IDC_BACK_BUTTON                 1000
 #define IDC_COMPRESSFILEBUTTON          1001
 #define IDC_BUTTON6                     1001
 #define IDC_REMOVE_REQUIRED_MOVE        1001

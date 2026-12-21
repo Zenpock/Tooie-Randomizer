@@ -89,7 +89,7 @@ public:
 	afx_msg void OnEnChangeGroupNameEditBox();
 	afx_msg void OnDblclkUngroupedList(NMHDR* pNMHDR, LRESULT* pResult);
 	void SelectGroupByPointer(LogicGroup* selectedLogicGroup);
-	void SelectGroupByIndex(int newSelection);
+	void SelectGroupByIndex(int newSelection, bool save = true);
 	afx_msg void OnDblclkObjectInGroupList(NMHDR* pNMHDR, LRESULT* pResult);
 	void UpdateUngroupedItemsList();
 	void UpdateGroupedItemsList();
@@ -132,7 +132,7 @@ public:
 	afx_msg void OnEditchangeDependentGroupSelect();
 	afx_msg void OnEditchangeRequiredMoveSelection();
 	afx_msg void OnEditchangeRequiredKeySelection();
-	afx_msg void OnBnClickedIncidentalcheck();
 	afx_msg void OnBnClickedIncidentalCheck();
 	void UpdateIncidentalCheck();
+	afx_msg void OnBnClickedBackButton();
 };
