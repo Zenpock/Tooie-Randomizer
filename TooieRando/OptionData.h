@@ -54,7 +54,12 @@ public:
 	bool randomizerExclusive = false;
 
 	/// <summary>
-	/// All Flags that will be set when the option is enabled
+	/// When selected flags will be applied when the option is turned off
+	/// </summary>
+	bool invertFlag = false;
+
+	/// <summary>
+	/// All Flags that will be set when the option is enabled or disabled with invertflag
 	/// </summary>
 	std::vector<int> flags;
 
@@ -123,6 +128,7 @@ public:
 		std::string mapID = GetStringAfterTag(rawdata, "MapID:{", "},");
 		std::string possibleSelections = GetStringAfterTag(rawdata, "PossibleSelections:[", "],");
 		std::string randomizerExlusive = GetStringAfterTag(rawdata, "RandomizerExclusive:", ",");
+		std::string invertedFlags = GetStringAfterTag(rawdata, "InvertedFlags:", ",");
 		std::string logicKey = GetStringAfterTag(rawdata, "LogicKey:\"", "\",");
 		std::string bonusData = GetStringAfterTag(rawdata, "BonusData:[", "],");
 
@@ -144,6 +150,7 @@ public:
 			newOption.alwaysTrue = false;
 		}
 		newOption.randomizerExclusive = randomizerExlusive == "true";
+		newOption.invertFlag = invertedFlags == "true";
 		newOption.hidden = hidden == "true";
 		newOption.flags = flagsVector;
 		newOption.customCommands = commands;

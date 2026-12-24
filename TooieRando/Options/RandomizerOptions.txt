@@ -1,5 +1,7 @@
 //Format for options is as follows
 //OptionName:"Name",Active:true/false,Flags:[Flags],Commands:{Special Commands Optional},LookupID:"LookupID Optional"
+OptionName:"BK Moves Randomized",Flags:[ED,EE,EF,F1,F2,F3,F4,F5,F6,F7,F8,F9,FA,FB,FC,FD,FE,FF,11E],Active:false,LookupID:"BKMovesRandomized",LogicKey:"BKMovesRandomized",InvertedFlags:true,
+OptionName:"Number of Starting Items (Only works when BK Moves are Randomized)",Active:always,Flags:[],LookupID:"StartingAmount",OptionType:"value",CurrentValue:"2",DefaultValue:"2",RandomizerExclusive:true,
 //Does Lead to neither bottles nor king jingaling being saved because cutscene wont play
 OptionName:"Minimum Goals",Active:always,Flags:[],LookupID:"MinimumGoals",OptionType:"value",CurrentValue:"1",DefaultValue:"1",RandomizerExclusive:true,
 //Goals that use normal flags are positive values, negative values are the ObjectId values from "RandomizerAddresses.txt" of places that spawn an object when you complete some task
@@ -50,5 +52,3 @@ OptionName:"Skippable Intro",Active:true,Flags:[D56],
 OptionName:"Canary Mary Player Speed Uncapped",Active:true,Flags:[3D7],
 OptionName:"Place clockworks in a later level",Active:true,LookupID:"LateClockworks",RandomizerExclusive:true,
 OptionName:"Precision Logic (CAN BE VERY SLOW)",Active:false,LookupID:"CarefulCharting",RandomizerExclusive:true,
-OptionName:"(EXPERIMENTAL)BK Moves At Start",Flags:[ED,EE,EF,F1,F2,F3,F4,F5,F6,F7,F8,F9,FA,FB,FC,FD,FE,FF,11E],Active:true,LookupID:"BKMovesAtStart",LogicKey:"BKMovesAtStart",
-OptionName:"(EXPERIMENTAL)Number of Starting Items (Only works when BK Moves are Randomized)",Active:always,Flags:[],LookupID:"StartingAmount",OptionType:"value",CurrentValue:"2",DefaultValue:"2",RandomizerExclusive:true,

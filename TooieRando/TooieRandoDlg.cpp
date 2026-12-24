@@ -87,7 +87,7 @@ std::vector< std::vector<int>> levelObjects(10); //Contains the indices from Obj
 bool TooieRandoDlg::genText = false;
 typedef std::vector<int> MapIDGroup;
 
-std::string Version = "V.1 .2 .4-B";
+std::string Version = "V.1 .3 .0  ";
 
 MapIDGroup IOH = {0x0AA4,0x0AA5,0x0AA6,0x0AA7,0x0AA8,0x0AA9,0x0AAA,0x0AAB,0x0AAC,0x0AAF,0x0AB0,0x0AB1,0x0A96,0x0AC8,0x0A97,0x0A98,0x0A99,0x0A9A};
 MapIDGroup MT = {0x0A0B,0x0A0C,0x0A0D,0x0A0E,0x0A0F,0x0A10,0x0A11,0x0A19,0x0A1A,0x0A1B,0x0A1D,0x0A1E,0x0ACC,0x0ACD,0x0ACE,0x0ACF,0x0A03,0x0A04,0xA02}; //SM counts as MT
@@ -371,7 +371,8 @@ void TooieRandoDlg::SetupOptions(std::vector<int> flagsToSet = {}, std::map<int,
 			//TODO: Add something other than lookupid to check if we set the flags because I will probably want to be able to tell if a certain flag switch is done
 			if (OptionObjects[i].randomizerExclusive)
 				continue;
-			if (OptionObjects[i].active)
+			
+			if ((OptionObjects[i].active && !OptionObjects[i].invertFlag) || (!OptionObjects[i].active && OptionObjects[i].invertFlag))
 			{
 				if (OptionObjects[i].flags[j] < 0)
 				{
@@ -1295,15 +1296,29 @@ UINT TooieRandoDlg::DecompressGameThread( LPVOID pParam )
 			}
 			else if (region == 0x45) // (U)
 			{
-				//I should make a version for fully decompressing for modding tools then one for all the stuff I actually edit to decrease the build time
-				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0x68F8, 0x7320, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
+				bool inDevMove = dlg->m_devMode.GetCheck() == BST_CHECKED;
+				if (inDevMove)
+				{
+					//I should make a version for fully decompressing for modding tools then one for all the stuff I actually edit to decrease the build time
+					//Models
+					DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0x68F8, 0x7320, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
+				}
 				dlg->m_progressBar.SetPos(10);
+				//Map Setup Files
 				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0x7958, 0x7E58 , 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
 				dlg->m_progressBar.SetPos(15);
+				//Text files
 				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0x8350, 0xC568, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
 				dlg->m_progressBar.SetPos(25);
-				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0xC9B4, 0xCA00, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
-				DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0xCD60, 0x11A20, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
+				
+				if (inDevMove)
+				{
+					//Some Music
+					DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0xC9B4, 0xCA00, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
+				
+					//Level Textures
+					DecompressZLibFromTable(gameNameStr, dlg, strROMPath, 0xCD60, 0x11A20, 4, BANJOTOOIE, 0x12B24, 8, 4, 0);
+				}
 				int coreSize = 0;
 				DecompressZLibAtPosition(gameNameStr, dlg, strROMPath, dlg->core1Start,BANJOTOOIE,coreSize);
 				dlg->core2Start = dlg->core1Start + coreSize;
@@ -3067,7 +3082,7 @@ void TooieRandoDlg::RandomizeElements()
 	
 	bool foundUsedNoteLocation = false;
 
-	bool BKMoveRandomize = !CheckOptionActive("BKMovesAtStart");
+	bool BKMoveRandomize = CheckOptionActive("BKMovesRandomized");
 	std::vector<int> BKMOVES{ 0x406,0x407,0x408,0x409,0x410,0x411,0x412 ,0x413 ,0x414 ,0x415,0x416,0x417,0x418,0x419,0x420,0x421,0x422,0x423,0x42A };
 	for (int MoveID : BKMOVES)
 	{
