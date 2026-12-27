@@ -30,6 +30,8 @@ public:
 	CListCtrl foundMovesList;
 	CListCtrl markedChecksList;
 	CListCtrl availableChecksList;
+	CListCtrl ownedItemsList;
+	CEdit ownedItemAmount;
 	CComboBox logicSelector;
 
 	afx_msg void OnItemdblclickWorldsopened(NMHDR* pNMHDR, LRESULT* pResult);
@@ -47,4 +49,6 @@ public:
 	afx_msg void OnItemclickMarkedChecks(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnBnClickedCancel();
 	afx_msg void OnBnClickedOk();
+	afx_msg void OnEnChangeOwnedAmount();
+	afx_msg void OnLvnItemchangedOwnedItemList(NMHDR* pNMHDR, LRESULT* pResult);
 };

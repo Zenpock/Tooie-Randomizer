@@ -46,6 +46,7 @@
 #define IDC_NUMOFFSET                   1008
 #define IDC_REMOVE_REQUIRED_ITEM        1008
 #define IDC_WORLD_EXIT_SELECT           1008
+#define IDC_OWNED_AMOUNT                1008
 #define IDC_CHECK2                      1009
 #define IDC_OFFSET_LOCATION             1009
 #define IDC_CREATE_NEW_GROUP            1009
@@ -115,6 +116,7 @@
 #define IDC_WORLDSOPENED                1054
 #define IDC_LIST2                       1055
 #define IDC_REQUIRED_KEY_LIST           1055
+#define IDC_OWNED_ITEM_LIST             1055
 #define IDC_LOADLOGICFILEBUTTON         1056
 #define IDC_SAVELOGICFILEBUTTON         1057
 #define IDC_REQUIREMENT_SELECTOR        1058

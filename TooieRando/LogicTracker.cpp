@@ -10,6 +10,10 @@
 #include "TooieRandoDlg.h"
 int availSortStyle = 0;
 int markSortStyle = 0;
+
+
+static LogicHandler trackerHandler;
+
 std::unordered_map<int, LogicGroup> logicGroups;
 std::vector<std::pair<int, int>> openedWorlds; //World Order, Actual World
 std::vector<std::pair<int, int>> availableChecks; //Check Type, Check ID
@@ -26,12 +30,14 @@ std::vector<std::pair<int, std::string>> Worlds =
 	{ 2,"MT" }, { 4,"GGM" }, { 6,"WW" }, { 8,"JRL" }, { 12,"TDL" }, { 16,"GI" }, { 10,"HFP" }, { 14,"CCL" }, { 18,"CK" }
 };
 
+std::vector<std::pair<Collectable, int>> ownedCollectables;
+
 IMPLEMENT_DYNAMIC(LogicTracker, CDialogEx)
 
 LogicTracker::LogicTracker(CWnd* pParent /*=nullptr*/)
 	: CDialogEx(IDD_LOGIC_TRACKER, pParent)
 {
-
+	
 }
 
 LogicTracker::~LogicTracker()
@@ -46,6 +52,9 @@ void LogicTracker::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_MARKED_CHECKS, markedChecksList);
 	DDX_Control(pDX, IDC_AVAILABLE_CHECKS, availableChecksList);
 	DDX_Control(pDX, IDC_LOGIC_FILE, logicSelector);
+	DDX_Control(pDX, IDC_OWNED_ITEM_LIST, ownedItemsList);
+	DDX_Control(pDX, IDC_OWNED_AMOUNT, ownedItemAmount);
+
 }
 
 BOOL LogicTracker::OnInitDialog()
@@ -54,7 +63,24 @@ BOOL LogicTracker::OnInitDialog()
 
 	TooieRandoDlg* pParentDlg = (TooieRandoDlg*)GetParent();
 	pParentDlg->LoadObjects(false);
+
 	//pParentDlg->LoadMoves(false);
+	
+	trackerHandler = LogicHandler();
+
+	//Setup the world prices
+	std::vector<std::string> lookupIds = { "World1Jiggy","World2Jiggy","World3Jiggy" ,"World4Jiggy" ,"World5Jiggy" ,"World6Jiggy" ,"World7Jiggy","World8Jiggy","World9Jiggy","Hag1Jiggy" };
+	
+	trackerHandler.worldPrices.clear();
+	for (const std::string& lookup : lookupIds)
+	{
+		OptionData jiggyOption = OptionData::GetOption(lookup.c_str(), pParentDlg->OptionObjects);
+		if (jiggyOption.active)
+			trackerHandler.worldPrices.push_back(jiggyOption.GetCurrentValueInt());
+		else
+			trackerHandler.worldPrices.push_back(jiggyOption.GetDefaultValueInt());
+	}
+
 	openedWorlds.clear();
 	availableChecks.clear();
 	markedChecks.clear();
@@ -62,6 +88,22 @@ BOOL LogicTracker::OnInitDialog()
 	obtainedMoves.clear();
 	LogicFilePaths.clear();
 	entranceAssociations.clear();
+	ownedCollectables.clear();
+	for (auto& collectable : Collectables)
+	{
+		ownedCollectables.push_back(std::make_pair(collectable, 0));
+	}
+	
+	ownedItemsList.SetExtendedStyle(LVS_EX_FULLROWSELECT);
+	ownedItemsList.InsertColumn(0, "Item", LVCFMT_LEFT, 130);
+	ownedItemsList.InsertColumn(1, "Amount", LVCFMT_LEFT, 130);
+
+	for (auto& collectable : ownedCollectables)
+	{
+		int item = AddElementToListCntrl(ownedItemsList, collectable.first.Name.c_str());
+		ownedItemsList.SetItemText(item, 0, collectable.first.Name.c_str());
+		ownedItemsList.SetItemText(item, 1, "0");
+	}
 
 	openedWorldsList.InsertColumn(0, "World", LVCFMT_LEFT, 70);
 	openedWorldsList.InsertColumn(1, "Found", LVCFMT_LEFT, 130);
@@ -108,6 +150,8 @@ BEGIN_MESSAGE_MAP(LogicTracker, CDialogEx)
 	ON_CBN_SELCHANGE(IDC_LOGIC_FILE, &LogicTracker::OnSelchangeLogicFile)
 	ON_NOTIFY(HDN_ITEMCLICK, 0, &LogicTracker::OnItemclickMarkedChecks)
 	ON_BN_CLICKED(IDOK, &LogicTracker::OnBnClickedOk)
+	ON_EN_CHANGE(IDC_OWNED_AMOUNT, &LogicTracker::OnEnChangeOwnedAmount)
+	ON_NOTIFY(LVN_ITEMCHANGED, IDC_OWNED_ITEM_LIST, &LogicTracker::OnLvnItemchangedOwnedItemList)
 END_MESSAGE_MAP()
 
 void LogicTracker::OnDblclkWorldsopened(NMHDR* pNMHDR, LRESULT* pResult)
@@ -262,27 +306,20 @@ void LogicTracker::UpdateLists()
 			startingState.SetWarps.push_back(std::make_pair(openedWorlds[i].first, Worlds[openedWorlds[i].second].first));
 	}
 
+	for (auto& obj : logicGroups)
+	{
+		if (obj.second.AssociatedWarp != -1)
+			entranceAssociations[obj.second.AssociatedWarp] = obj.first;
+		trackerHandler.HandleSpecialTags(obj.second,&startingState);
+	}
+
 	//Set the collectable values to absurd numbers to skip any inventory based requirements
 	startingState.keepCollectables = true;
-	startingState.AddCollectable(Collect_Note, 5000);
-	startingState.AddCollectable(Collect_Jiggy, 5000);
-	startingState.AddCollectable(Collect_Glowbo, 5000);
-	startingState.AddCollectable(Collect_Black_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Blue_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Red_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Purple_Jinjo, 5000);
-	startingState.AddCollectable(Collect_White_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Orange_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Green_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Brown_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Yellow_Jinjo, 5000);
-	startingState.AddCollectable(Collect_Doubloon, 5000);
-	startingState.AddCollectable(Collect_Cheato_Page, 5000);
-	startingState.AddCollectable(Collect_Mega_Glowbo, 5000);
-	startingState.AddCollectable(Collect_Ticket, 5000);
-	startingState.AddCollectable(Collect_Honeycomb, 5000);
-	startingState.AddCollectable(Collect_Boggy_Fish, 5000);
-	startingState.AddCollectable(Collect_Jade_Totem, 5000);
+
+	for (auto& collectable : ownedCollectables)
+	{
+		startingState.AddCollectable(collectable.first.Id, collectable.second);
+	}
 
 	availableChecks.clear();
 
@@ -401,4 +438,31 @@ void LogicTracker::OnItemclickMarkedChecks(NMHDR* pNMHDR, LRESULT* pResult)
 
 void LogicTracker::OnBnClickedOk()
 {
+}
+
+void LogicTracker::OnEnChangeOwnedAmount()
+{
+	int selectedCollectable = -1;
+	selectedCollectable = ownedItemsList.GetNextItem(-1, LVNI_FOCUSED | LVNI_SELECTED);
+	if (selectedCollectable == -1 || ownedCollectables.size()<=selectedCollectable)
+		return;
+	CString inputText;
+	ownedItemAmount.GetWindowText(inputText);
+	char* p;
+	int itemAmount = strtol(inputText.GetString(), &p, 10);
+	if (itemAmount >= 0)
+	{
+		ownedCollectables[selectedCollectable].second = itemAmount;
+		ownedItemsList.SetItemText(selectedCollectable, 1, inputText);
+		UpdateLists();
+	}
+}
+
+void LogicTracker::OnLvnItemchangedOwnedItemList(NMHDR* pNMHDR, LRESULT* pResult)
+{
+	int selectedCollectable = -1;
+	selectedCollectable = ownedItemsList.GetNextItem(-1, LVNI_FOCUSED | LVNI_SELECTED);
+	if (selectedCollectable == -1 || ownedCollectables.size() <= selectedCollectable)
+		return;
+	ownedItemAmount.SetWindowTextA(std::to_string(ownedCollectables[selectedCollectable].second).c_str());
 }
