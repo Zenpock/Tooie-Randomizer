@@ -3,7 +3,7 @@
 #include <iostream>
 #include <map>
 
-#define GroupFrequencyUnstuck 25
+#define GroupFrequencyUnstuck 3
 
 std::vector<OptionData>* LogicHandler::options;
 //Index the RandomizedObject by their RandoObjectId
@@ -20,7 +20,7 @@ std::unordered_map<int, std::pair<int,int>> LogicHandler::groupFrequency;
 bool LogicHandler::debug = false; 
 bool LogicHandler::printLog = false;
 bool LogicHandler::saveLogging = true;
-int LogicHandler::debugLevel = 6;
+int LogicHandler::debugLevel = 5;
 
 //List of all normal objects sorted into groups by level
 std::unordered_map<int, std::set<int>> LogicHandler::normalLevelObjectsMapAll; 
@@ -96,8 +96,7 @@ void GetAllAvailableMoveLocations(LogicGroup* startingGroup)
 /// <returns></returns>
 LogicHandler::AccessibleThings LogicHandler::GetAllTotals(LogicGroup startingGroup,std::unordered_map<int,LogicGroup>& logicGroups, LogicHandler::AccessibleThings start, const std::vector<RandomizedObject>& objects, std::set<int>& seenLogicGroups, std::set<int>& nextLogicGroups, std::set<int>& viableLogicGroups)
 {
-	LogicHandler::AccessibleThings state=GetAccessibleRecursive(startingGroup, logicGroups, start, objects, seenLogicGroups, nextLogicGroups,viableLogicGroups);
-	return state;
+	return GetAccessibleRecursive(startingGroup, logicGroups, start, objects, seenLogicGroups, nextLogicGroups, viableLogicGroups);
 }
 
 /// <summary>
@@ -114,7 +113,12 @@ LogicHandler::AccessibleThings LogicHandler::GetAccessibleRecursive(LogicGroup& 
 
 	//OutputDebugString(("Entering " + startingGroup.GroupName + "\n").c_str());
 	LogicHandler::AccessibleThings accessible(start);
-
+	//All of these things will never exceed the item count so just reserve them now
+	int totalNumItems = objectsList.size();
+	accessible.UsedItems.reserve(totalNumItems);
+	accessible.UsedLocations.reserve(totalNumItems);
+	accessible.ItemLocations.reserve(totalNumItems);
+	accessible.SetItems.reserve(totalNumItems);
 	if (debug)
 	{
 		DebugPrintPriority("Attempt Traverse: " + startingGroup.GroupName, 2);
@@ -295,10 +299,10 @@ bool LogicHandler::CanFulfillRequirements(LogicHandler::AccessibleThings* access
 bool LogicHandler::ContainsRequiredKeys(const LogicHandler::AccessibleThings* state, const LogicGroup::RequirementSet* requirements)
 {
 	bool foundKeys = true;
-	for (const auto& key: requirements->RequiredKeys)
+	for (const auto& key: requirements->requiredKeysInt)
 	{
 		foundKeys = true;
-		if (state->Keys.count(key)==0)
+		if (state->KeysInt.count(key)==0)
 		{
 			foundKeys = false;
 			break;
@@ -571,7 +575,12 @@ LogicHandler::AccessibleThings LogicHandler::TryRoute(LogicGroup startingGroup, 
 			DebugPrintPriority("Owned Moves " + ownedMoves, 5);
 		}
 		//Check if we have completed the game
-		if (newState.Keys.count("Grunty Defeated") != 0) //End State
+		static int gruntyHash = -1; 
+		if (gruntyHash == -1)
+		{
+			gruntyHash = std::hash<std::string>{}("Grunty Defeated");
+		}
+		if (newState.KeysInt.count(gruntyHash) != 0) //End State
 		{
 			newState.done = true;
 			return newState;
@@ -656,6 +665,10 @@ LogicHandler::AccessibleThings LogicHandler::TryRoute(LogicGroup startingGroup, 
 		//Iterate through all of the dependant groups for the currently unlocked groups and see if they can be fulfilled with the available locations
 		for (int logicGroup : tempLogicGroups)
 		{
+			if (carefulCharting == false&&groupFrequency[logicGroup].first > GroupFrequencyUnstuck)
+			{
+				continue;
+			}
 			//Check if this group is already in the viable logic groups list
 			if (viableLogicGroups.find(logicGroup) == viableLogicGroups.end())
 			{
@@ -820,6 +833,8 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 	std::vector<int> normalObjects;
 	//Objects that can be placed anywhere
 	std::vector<int> genericObjects;
+	//Moves are the most heavily constraining items in the game placing them early should be faster
+	std::vector<int> moveObjects;
 
 	//The Last ObjectId that was placed that was successful
 	int lastPlacedObject = -1;
@@ -882,6 +897,10 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 		{
 			importantObjects.push_back(item.RandoObjectID);
 		}
+		else if (item.Ability != -1)
+		{
+			moveObjects.push_back(item.RandoObjectID);
+		}
 		else
 		{
 			genericObjects.push_back(item.RandoObjectID);
@@ -892,6 +911,7 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 	std::shuffle(genericLevelRestrictedObjects.begin(), genericLevelRestrictedObjects.end(), rng);
 	std::shuffle(normalObjects.begin(), normalObjects.end(), rng);
 	std::shuffle(importantObjects.begin(), importantObjects.end(), rng);
+	std::shuffle(moveObjects.begin(), moveObjects.end(), rng);
 	std::shuffle(genericObjects.begin(), genericObjects.end(), rng);
 	objectsToPlace.clear();
 	DebugPrintPriority("normalLevelRestricted size " + std::to_string(normalLevelRestricted.size()), 3);
@@ -902,6 +922,7 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 
 	//Copy Categorized Items into the correct order
 	std::move(genericObjects.begin(), genericObjects.end(), std::back_inserter(objectsToPlace));
+	std::move(moveObjects.begin(), moveObjects.end(), std::back_inserter(objectsToPlace));
 	std::move(importantObjects.begin(), importantObjects.end(), std::back_inserter(objectsToPlace));
 	std::move(normalObjects.begin(), normalObjects.end(), std::back_inserter(objectsToPlace));
 	std::move(genericLevelRestrictedObjects.begin(), genericLevelRestrictedObjects.end(), std::back_inserter(objectsToPlace));
@@ -922,7 +943,17 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 		RandomizedObject& item = objectsList[objectsToPlace.back()];
 		DebugPrintPriority("\nLooking to place " + objectsList[objectsToPlace.back()].LocationName + "(" + IntToHexString(objectsToPlace.back()) + ") Amount Left "+std::to_string(objectsToPlace.size()), 5);
 
-		RandoStatusBox->SetWindowText(("Placing Id " + IntToHexString(item.RandoObjectID)+  "\n Remaining " + std::to_string(objectsToPlace.size())).c_str());
+		//RandoStatusBox->SetWindowText(("Placing Id " + IntToHexString(item.RandoObjectID)+  "\n Remaining " + std::to_string(objectsToPlace.size())).c_str());
+
+		if (debug)
+		{
+			DebugPrintPriority("Objects Left " + std::to_string(objectsToPlace.size()), 8);
+			for (int i = 0; i < ownedState.SetItems.size(); i++)
+			{
+				DebugPrintPriority("Location:"+IntToHexString(ownedState.SetItems[i].first) +",Item:" + IntToHexString(ownedState.SetItems[i].second), 8);
+			}
+		}
+
 
 		objectsToPlace.pop_back();
 		LogicHandler::AccessibleThings inverseState;
@@ -1077,6 +1108,8 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 
 		for (int i = 0; i < validAndReachable.size(); i++)
 		{
+			RandoStatusBox->SetWindowText(("Id " + IntToHexString(item.RandoObjectID) + " Left " + std::to_string(objectsToPlace.size()) + "\n Attempt " + std::to_string(i)+"/"+std::to_string(validAndReachable.size())).c_str());
+
 			bool continueMark = false;
 			int locationId = validAndReachable[i];
 
@@ -1094,16 +1127,31 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 			//Iterate through the rest of the items and make sure they can still be placed
 			if (objectsToPlace.size() > 0)
 			{
-				groupsTraversed = 0;
-				LogicHandler::groupFrequency.clear();
-				auto doneState = TryRoute(startingGroup, logicGroups, {}, {}, tempState, {}, objects, 0, rng);
+				LogicHandler::AccessibleThings doneState;
+				bool foundSuccess = false;
+				for (int placementAttempt = 0; placementAttempt < 5; placementAttempt++)
+				{
+					groupsTraversed = 0;
+					LogicHandler::groupFrequency.clear();
+					doneState = TryRoute(startingGroup, logicGroups, {}, {}, tempState, {}, objects, 0, rng);
 
-				if (objectsToPlace.size() < 11)
-				{
-					//debugLevel = 3;
+					if (objectsToPlace.size() < 11)
+					{
+						//debugLevel = 3;
+					}
+					if (doneState.done == false)
+					{
+						continue;
+					}
+					else
+					{
+						foundSuccess = true;
+						break;
+					}
 				}
-				if (doneState.done == false)
+				if (foundSuccess == false)
 				{
+					//Try placing in the next location
 					continue;
 				}
 				if (debug)
@@ -1233,6 +1281,7 @@ LogicHandler::AccessibleThings LogicHandler::AssumedFill(LogicGroup startingGrou
 
 std::unordered_set<int> visited;
 
+//Unused
 //Try and find every group combination that directly leads into this one
 void LogicHandler::FindLeadingGroups(LogicGroup startingGroup, std::unordered_map<int, LogicGroup>& logicGroups, LogicHandler::AccessibleThings& initialState, const std::vector<RandomizedObject> objects, std::default_random_engine& rng)
 {

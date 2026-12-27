@@ -142,6 +142,7 @@ public:
 	public:
 		~AccessibleThings() {
 		}
+		
 		bool checkedOldGroups = false;
 		bool keepCollectables = false; //This command prevents collectables from being cleared for tracking purposes		
 		//RandoObjectID paired with the ability that is placed there
@@ -178,12 +179,14 @@ public:
 		//Collectable Barriers
 		std::set<std::pair<CollectableId, int>> Barriers;
 
-		std::unordered_set<std::string> Keys;
+		//std::unordered_set<std::string> Keys;
+		std::set<int> KeysInt;
 
 		//Last few groups traversed
 		std::vector<int> lastTraversed;
 
 		bool done = false;
+
 		/// <summary>
 		/// Add all of the items from the given group to this one
 		/// </summary>
@@ -231,11 +234,11 @@ public:
 				}
 			}
 
-			for (auto key: things.Keys)
+			for (auto key: things.KeysInt)
 			{
-				Keys.insert(key);
+				KeysInt.insert(key);
 			}
-			Barriers.insert(things.Barriers.begin(), things.Barriers.end());
+			//Barriers.insert(things.Barriers.begin(), things.Barriers.end());
 
 			keepCollectables = things.keepCollectables;
 			if(keepCollectables == false)
@@ -294,12 +297,12 @@ public:
 				UpdateMoves();
 			}
 
-			if (!group.key.empty())
+			if (group.keyInt!=-1)
 			{
-				Keys.insert(group.key);
+				KeysInt.insert(group.keyInt);
 				checkedOldGroups = false;
-
 			}
+			/*
 			for (LogicGroup::RequirementSet& set : group.Requirements)
 			{
 				for (int j = 0; j < set.RequiredItems.size(); j++)
@@ -309,7 +312,7 @@ public:
 						Barriers.insert(std::make_pair(set.RequiredItems[j], set.RequiredItemsCount[j]));
 					}
 				}
-			}
+			}*/
 		}
 
 		int AccessibleThings::GetCollectableCount(CollectableId name)
@@ -562,7 +565,7 @@ public:
 							else
 							{
 								::MessageBox(NULL, "Logic did not leave enough valid locations for notes outside of logic (please try a different seed)", "Error", NULL);
-
+								return;
 								//OutputDebugString("Out of valid locations as they Could Not Be Found\n");
 							}
 						}
@@ -805,12 +808,16 @@ public:
 				if (debug)
 					DebugPrintPriority(("Ability Needed: " + objectsList[AbilityItems[ability]].MoveName), 0);
 
+				//Checks for if an ability has already been placed
 				for (auto setPair : SetItems)
 				{
-					if (objectsList[setPair.second].Ability == ability && OwnedLocations.count(setPair.first)==0)
+					if (objectsList[setPair.second].Ability == ability)
 					{
-						//(("An ability we need is set to appear later making this route impossible right now. Set name:" + requirement->SetName), 5);
-						return false;
+						if (OwnedLocations.count(setPair.first) == 0)
+						{
+							//(("An ability we need is set to appear later making this route impossible right now. Set name:" + requirement->SetName), 5);
+							return false;
+						}
 					}
 				}
 				auto matchesAbility = [ability](std::pair<int,int> move) {return std::get<1>(move) == ability; };
@@ -831,8 +838,8 @@ public:
 
 			std::vector<int> levels = GetLevels(); //Get the accessible levels
 			int totalNormalObjects = 0; //Sum of the total number of normal objects in the accessible levels
-			std::unordered_map<int, NoteState> tempLevelNotes;
-
+			static std::unordered_map<int, NoteState> tempLevelNotes;
+			tempLevelNotes.clear();
 			//The number of normal locations found in each level. Normal being non spawning
 			//Level Int, Amount of locations
 
@@ -1104,8 +1111,9 @@ public:
 		//Get Locations that do not spawn objects from the accessible state
 		std::vector<int> AccessibleThings::GetNormalLocations()
 		{
-			std::vector<int> ValidLocations;
-			for (int i = 0; i < ItemLocations.size(); i++)
+			int numLocations = ItemLocations.size();
+			std::vector<int> ValidLocations(numLocations);
+			for (int i = 0; i < numLocations; i++)
 			{
 				if (objectsList[ItemLocations[i]].isLocationNormal())
 				{
@@ -1118,7 +1126,8 @@ public:
 		//Get All Locations regardless of accessibility
 		static std::vector<int> AccessibleThings::GetNormalGlobalLocations()
 		{
-			std::vector<int> ValidLocations;
+			int numLocations = objectsList.size();
+			std::vector<int> ValidLocations(numLocations);
 			for (const auto& obj : objectsList)
 			{
 				if (obj.second.isLocationNormal())
@@ -1316,6 +1325,7 @@ public:
 		std::vector<int> AccessibleThings::GetLevels()
 		{
 			std::vector<int> levels;
+			levels.reserve(10);
 			for (int i = 0; i < ItemLocations.size(); i++)
 			{
 				auto it = std::find(levels.begin(), levels.end(), objectsList[ItemLocations[i]].LevelIndex);

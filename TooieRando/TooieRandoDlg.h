@@ -115,6 +115,7 @@ public:
 	CButton m_reRandomizeButton;
 	CButton m_exportOptionsButton;
 	CButton m_importOptionsButton;
+	CButton m_performanceCheckButton;
 
 	CListCtrl m_list;
 	CListCtrl option_list;
@@ -127,6 +128,7 @@ public:
 	unsigned char ReturnASCIIChar(unsigned char asciiByte);
 	CString strROMPath;
 	CString gameNameStr;
+	static std::vector<OptionData> OptionObjects;
 	int assetTableStart;
 	int syscallTableStart;
 	int core1Start;
@@ -249,6 +251,7 @@ public:
 	afx_msg void OnEnChangeSearchInternal();
 	afx_msg void OnBnClickedDebugToggle();
 	afx_msg void OnEnChangeDebugLevel();
+	afx_msg void OnBnClickedPerformanceCheck();
 };
 
 UINT RandomizationThread(LPVOID pParam);

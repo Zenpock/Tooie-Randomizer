@@ -87,7 +87,7 @@ EXSTYLE WS_EX_APPWINDOW
 CAPTION "Banjo Tooie Randomizer (Created by Zenpock)"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    LTEXT           "Banjo-Tooie Randomizer: Created by Zenpock \nCannibalized from the program GEDecompressor Created by Subdrag and Zoinkity \nGEDecompressor Acknowledgements:\r\nZoinkity: EA/EDL/ODT/SSB/Custom Robo Format/FLA/Superman/MK/N643/BOFS/Blitz, Henry Ford:Manual ZLib",IDC_STATIC,7,319,519,31
+    LTEXT           "Banjo-Tooie Randomizer: Created by Zenpock \nCannibalized from the program GEDecompressor Created by Subdrag and Zoinkity \nGEDecompressor Acknowledgements:\r\nZoinkity: EA/EDL/ODT/SSB/Custom Robo Format/FLA/Superman/MK/N643/BOFS/Blitz, Henry Ford:Manual ZLib",IDC_STATIC,7,319,369,31
     PUSHBUTTON      "Load Edited Rom",IDC_DECOMPRESSGAME,147,7,83,13,NOT WS_VISIBLE
     PUSHBUTTON      "Inject FILE into ROM",IDC_BUTTON3,431,61,88,14,NOT WS_VISIBLE
     CONTROL         "",IDC_PROGRESS,"msctls_progress32",NOT WS_VISIBLE | WS_BORDER,7,24,414,14
@@ -115,6 +115,7 @@ BEGIN
     EDITTEXT        IDC_SEARCH_INTERNAL,310,7,98,16,ES_AUTOHSCROLL | NOT WS_VISIBLE
     CONTROL         "Debug",IDC_DEBUG_TOGGLE,"Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_TABSTOP,416,7,46,15
     EDITTEXT        IDC_DEBUG_LEVEL,465,7,61,13,ES_AUTOHSCROLL | ES_NUMBER | NOT WS_VISIBLE
+    PUSHBUTTON      "Performance Check",IDC_PERFORMANCE_CHECK,413,310,95,25,NOT WS_VISIBLE
 END
 
 IDD_CHANGE_LENGTH DIALOGEX 0, 0, 312, 178
@@ -393,7 +394,8 @@ BEGIN
     0, 0, 0, 0,
     0, 0, 0, 0,
     0, 0, 0, 0,
-    0, 0, 0, 0
+    0, 0, 0, 0,
+    100, 100, 0, 0
 END
 
 IDD_CHANGE_LENGTH AFX_DIALOG_LAYOUT

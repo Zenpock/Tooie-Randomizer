@@ -36,6 +36,8 @@ using namespace std;
 #define PI           3.14159265358979323846  /* pi */
 // CAboutDlg dialog used for App About
 
+using namespace std::chrono;
+
 class CAboutDlg : public CDialog
 {
 public:
@@ -70,7 +72,7 @@ bool Randomize = false; //Used to determine whether the decompression should tri
 std::map<CString, std::pair<int,CString>> files; //ID, file path
 default_random_engine generator;
 CChangeLength* m_pChangeLength;  // Pointer to the dialog for extending allocated asset
-std::vector<OptionData> OptionObjects; //Stores the object data for options
+std::vector<OptionData> TooieRandoDlg::OptionObjects; //Stores the object data for options
 int selectedOption = -1;
 std::vector<RewardObject> RewardObjects; //Stores the object indexes that are originally reward objects
 std::vector<ScriptEdit> ScriptEdits; //The edits to make to reward object spawning scripts
@@ -130,6 +132,7 @@ void TooieRandoDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_SEARCH_INTERNAL, m_internal_search);
 	DDX_Control(pDX, IDC_DEBUG_TOGGLE, m_debugMode);
 	DDX_Control(pDX, IDC_DEBUG_LEVEL, m_debugLevel);
+	DDX_Control(pDX, IDC_PERFORMANCE_CHECK, m_performanceCheckButton);
 
 }
 
@@ -170,6 +173,7 @@ BEGIN_MESSAGE_MAP(TooieRandoDlg, CDialog)
 	ON_EN_CHANGE(IDC_SEARCH_INTERNAL, &TooieRandoDlg::OnEnChangeSearchInternal)
 	ON_BN_CLICKED(IDC_DEBUG_TOGGLE, &TooieRandoDlg::OnBnClickedDebugToggle)
 	ON_EN_CHANGE(IDC_DEBUG_LEVEL, &TooieRandoDlg::OnEnChangeDebugLevel)
+	ON_BN_CLICKED(IDC_PERFORMANCE_CHECK, &TooieRandoDlg::OnBnClickedPerformanceCheck)
 END_MESSAGE_MAP()
 
 
@@ -3060,8 +3064,9 @@ void TooieRandoDlg::RandomizeElements()
 
 	std::vector<int> OutsideLevel;
 	std::vector<int> InsideLevel;
-
-	state.Keys.insert((LogicFilePaths[LogicSelector.GetItemData(LogicSelector.GetCurSel())]).StartKey);
+	int currentLogic = LogicSelector.GetCurSel();
+	//state.Keys.insert((LogicFilePaths[currentLogic]).StartKey);
+	state.KeysInt.insert(std::hash<std::string>{}((LogicFilePaths[currentLogic]).StartKey));
 
 	//Plando Setup
 	bool CKPlanned = false;
@@ -3175,7 +3180,10 @@ void TooieRandoDlg::RandomizeElements()
 	for (OptionData data : OptionObjects)
 	{
 		if (data.active && !data.logicKey.empty())
-			state.Keys.insert(data.logicKey);
+		{
+			//state.Keys.insert(data.logicKey);
+			state.KeysInt.insert(std::hash<std::string>{}(data.logicKey));
+		}
 	}
 
 
@@ -4931,6 +4939,7 @@ void TooieRandoDlg::OnClickedDevmode()
 		m_internal_search.ShowWindow(SW_SHOW);
 		m_debugMode.ShowWindow(SW_SHOW);
 		m_debugLevel.ShowWindow(SW_SHOW);
+		m_performanceCheckButton.ShowWindow(SW_SHOW);
 		//m_logicCheckButton.ShowWindow(SW_SHOW);
 	}
 	else
@@ -4941,7 +4950,7 @@ void TooieRandoDlg::OnClickedDevmode()
 		m_internal_search.ShowWindow(SW_HIDE);
 		m_debugMode.ShowWindow(SW_HIDE);
 		m_debugLevel.ShowWindow(SW_HIDE);
-
+		m_performanceCheckButton.ShowWindow(SW_HIDE);
 	}
 }
 
@@ -5168,4 +5177,73 @@ void TooieRandoDlg::OnEnChangeDebugLevel()
 	CString number;
 	m_debugLevel.GetWindowText(number);
 	LogicHandler::debugLevel = atoi(number);
+}
+
+void TooieRandoDlg::OnBnClickedPerformanceCheck()
+{
+	{
+		std::vector<std::string> RequiredKeys = {"1","5","50000"};
+		std::unordered_set<std::string> Keys;
+		bool foundKeys = false;
+		for (int i = 0; i < 5000000; i++)
+		{
+			Keys.insert(std::to_string(i));
+		}
+		m_progressBar.SetPos(10);
+
+		for (const auto& key : RequiredKeys)
+		{
+			foundKeys = true;
+			if (Keys.count(key) == 0)
+			{
+				foundKeys = false;
+				break;
+			}
+		}
+
+		m_progressBar.SetPos(20);
+	}
+	{
+		std::vector<int> RequiredKeys = {1,5,50000};
+		std::unordered_set<int> Keys;
+		for (int i = 0; i < 5000000; i++)
+		{
+			Keys.insert(i);
+		}
+		bool foundKeys = false;
+		m_progressBar.SetPos(30);
+
+		for (const auto& key : RequiredKeys)
+		{
+			foundKeys = true;
+			if (Keys.count(key) == 0)
+			{
+				foundKeys = false;
+				break;
+			}
+		}
+		m_progressBar.SetPos(50);
+	}
+	{
+		std::vector<int> RequiredKeys = { 1,5,50000 };
+		std::unordered_set<int> Keys(5000000);
+		for (int i = 0; i < 5000000; i++)
+		{
+			Keys.insert(i);
+		}
+		bool foundKeys = false;
+		m_progressBar.SetPos(30);
+
+		for (const auto& key : RequiredKeys)
+		{
+			foundKeys = true;
+			if (Keys.count(key) == 0)
+			{
+				foundKeys = false;
+				break;
+			}
+		}
+		m_progressBar.SetPos(50);
+	}
+	// TODO: Add your control notification handler code here
 }

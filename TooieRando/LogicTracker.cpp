@@ -225,18 +225,29 @@ void  LogicTracker::RedrawChecks()
 		}
 	}
 }
-void  LogicTracker::UpdateLists()
+void LogicTracker::UpdateLists()
 {
 
 	TooieRandoDlg* pParentDlg = (TooieRandoDlg*)GetParent();
 
 	std::set<int> lookedAt, next, viable;
-	if (logicSelector.GetCurSel() == -1)
+	int currentLogic = logicSelector.GetCurSel();
+	if (currentLogic == -1)
 		return;
 
-	int startingLogicGroup = (LogicFilePaths[logicSelector.GetCurSel()]).StartGroup;
+	int startingLogicGroup = (LogicFilePaths[currentLogic]).StartGroup;
 	LogicHandler::AccessibleThings startingState;
-	startingState.Keys.insert((LogicFilePaths[logicSelector.GetCurSel()]).StartKey);
+	//Add keys from current options
+	for (OptionData data : pParentDlg->OptionObjects)
+	{
+		if (data.active && !data.logicKey.empty())
+		{
+			startingState.KeysInt.insert(std::hash<std::string>{}(data.logicKey));
+		}
+	}
+
+	//startingState.Keys.insert((LogicFilePaths[currentLogic]).StartKey);
+	startingState.KeysInt.insert(std::hash<std::string>{}((LogicFilePaths[currentLogic]).StartKey));
 	for (int i = 0; i < obtainedMoves.size(); i++)
 	{
 		if (obtainedMoves[i].second)

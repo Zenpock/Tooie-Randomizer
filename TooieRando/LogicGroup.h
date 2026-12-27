@@ -23,6 +23,7 @@ public:
 		std::vector<CollectableId> RequiredItems;
 		std::vector<int> RequiredItemsCount;
 		std::vector<std::string> RequiredKeys;//Unique Identifiers used to indicate whether a switch or something has been set, used for mumbo and humba flags in levels
+		std::vector<int> requiredKeysInt; //Keys are setup with a unique id before randomization starts to speed up operations
 		bool Incidental = false; //If this requirement can be traversed in such a way that it would force move placement
 	};
 	int DependentShuffleGroup = -1; //This refers to the shufflegroups for entrances which this logic group will find one of the entrances within and make it a dependent group
@@ -34,7 +35,7 @@ public:
 	std::vector<int> dependentGroupIDs; //Stores the group IDs in the group
 	int containedMove = -1; //The Move ID that is contained within this group. There aren't enough moves in the game for it to matter that you can only have 1 move in a group.
 	std::string key; //The key rewarded after the group has fulfilled at least 1 requirement set
-
+	int keyInt = -1;
 	int GroupID = -1;
 	static LogicGroup GetLogicGroupFromGroupId(int groupID, std::unordered_map<int, LogicGroup>& logicGroups);
 
@@ -78,16 +79,19 @@ public:
 				}
 			}
 			std::vector<std::string> keyVector = GetVectorFromString(RequiredKeysStr, ",");
+			std::hash<std::string> hasher;
 			for (auto& key : keyVector)
 			{
 				requirementSet.RequiredKeys.push_back(key);
+				requirementSet.requiredKeysInt.push_back(hasher(key));
 			}
 			requirementSet.RequiredItemsCount = GetIntVectorFromString(ItemCountStr, ",");
 			requirementSet.RequiredAbilities = GetIntVectorFromString(RequiredMoveStr, ",");
 			NewGroup.Requirements.push_back(requirementSet);
 		}
 		NewGroup.key = GetStringAfterTag(stringRepresentation, "RewardKey:\"", "\",");
-
+		if(!NewGroup.key.empty())
+			NewGroup.keyInt = std::hash<std::string>{}(NewGroup.key);
 		std::string MoveID = GetStringAfterTag(stringRepresentation, "ContainedMove:", ",");
 		NewGroup.containedMove = !MoveID.empty() ? strtol(MoveID.c_str(), &endPtr, 16) : -1;
 
