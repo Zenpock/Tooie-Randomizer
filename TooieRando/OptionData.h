@@ -189,6 +189,7 @@ public:
 		{
 			output += "Active:" + (std::string)(option.active ? "true," : "false,");
 		}
+		output += "InvertedFlags:" + (std::string)(option.invertFlag ? "true," : "false,");
 
 		output += "Flags:["+ intVectorToString(option.flags, ",") +"],";
 		if (!option.lookupId.empty())
