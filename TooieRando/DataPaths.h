@@ -23,3 +23,5 @@ constexpr auto PatchFile = "patch/randomizer_edits.xdelta";
 constexpr auto DefaultHintTemplate = "Hints/HintTemplate.bin";
 
 constexpr auto PlandoSettingsFile = "Plando/PlannedSetup.txt";
+
+constexpr auto TrickSettingsFile = "Tricks/AllowedTricks.txt";

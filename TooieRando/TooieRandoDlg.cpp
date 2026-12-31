@@ -31,6 +31,7 @@ using namespace std;
 #include "DataPaths.h"
 #include "Regions.h"
 #include "PlannedItemsMenu.h"
+#include "TrickSelector.h"
 
 
 #define PI           3.14159265358979323846  /* pi */
@@ -76,6 +77,10 @@ std::vector<OptionData> TooieRandoDlg::OptionObjects; //Stores the object data f
 int selectedOption = -1;
 std::vector<RewardObject> RewardObjects; //Stores the object indexes that are originally reward objects
 std::vector<ScriptEdit> ScriptEdits; //The edits to make to reward object spawning scripts
+
+
+
+std::vector<TooieRandoDlg::TrickKey> TooieRandoDlg::TrickKeys;
 
 bool failedGeneration = false;
 
@@ -174,6 +179,7 @@ BEGIN_MESSAGE_MAP(TooieRandoDlg, CDialog)
 	ON_BN_CLICKED(IDC_DEBUG_TOGGLE, &TooieRandoDlg::OnBnClickedDebugToggle)
 	ON_EN_CHANGE(IDC_DEBUG_LEVEL, &TooieRandoDlg::OnEnChangeDebugLevel)
 	ON_BN_CLICKED(IDC_PERFORMANCE_CHECK, &TooieRandoDlg::OnBnClickedPerformanceCheck)
+	ON_BN_CLICKED(IDC_VALID_TRICKS, &TooieRandoDlg::OnBnClickedValidTricks)
 END_MESSAGE_MAP()
 
 
@@ -2281,6 +2287,10 @@ void TooieRandoDlg::LoadElements()
 	LoadEntrances();
 	m_progressBar.SetPos(48);
 
+	LoadTrickKeys();
+	m_progressBar.SetPos(49);
+
+
 }
 
 int TooieRandoDlg::GetScriptIndex(CString scriptId)//Used for retreiving index of a script in the main table based on the position in the syscall table
@@ -3185,7 +3195,13 @@ void TooieRandoDlg::RandomizeElements()
 			state.KeysInt.insert(std::hash<std::string>{}(data.logicKey));
 		}
 	}
-
+	for (auto trick : TrickKeys)
+	{
+		if (trick.active)
+		{
+			state.KeysInt.insert(std::hash<std::string>{}(trick.key));
+		}
+	}
 
 	LogicHandler::DebugPrint("Seed: " + std::to_string(seed));
 
@@ -4028,6 +4044,41 @@ void TooieRandoDlg::LoadPlando(std::string path)
 
 }
 
+
+/// <summary>
+/// Load the Trick Keys from the file
+/// </summary>
+void TooieRandoDlg::LoadTrickKeys(std::string path)
+{
+
+	TrickKeys.clear();
+
+	std::ifstream tricksFile(path.c_str());
+	std::string line;
+	try {
+		if (!tricksFile.is_open()) {
+			throw std::runtime_error("Error: Could not open the file for Planned Settings.");
+		}
+	}
+	catch (const std::exception& ex) {
+		::MessageBox(NULL, ex.what(), "Error", NULL);
+		return;
+	}
+
+	tricksFile.clear();
+	tricksFile.seekg(0);
+	while (std::getline(tricksFile, line)) // Read each line from the file
+	{
+		if (line[0] == '/')
+			continue;
+		std::string keyStr = GetStringAfterTag(line, "Key:", ",");
+		std::string activeStr = GetStringAfterTag(line, "Active:", ",");
+		std::string trickNameStr = GetStringAfterTag(line, "TrickName:", ",");
+		TrickKeys.push_back({activeStr == "true", keyStr,trickNameStr });
+	}
+	tricksFile.close();
+
+}
 
 /// <summary>
 /// Make both warps connected so they maintain continuity when walking through them in either direction
@@ -5246,4 +5297,11 @@ void TooieRandoDlg::OnBnClickedPerformanceCheck()
 		m_progressBar.SetPos(50);
 	}
 	// TODO: Add your control notification handler code here
+}
+
+void TooieRandoDlg::OnBnClickedValidTricks()
+{
+	TrickSelector trickSelector = new TrickSelector(this);
+	LoadTrickKeys();
+	trickSelector.DoModal();
 }

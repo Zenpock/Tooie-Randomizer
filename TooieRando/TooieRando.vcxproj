@@ -151,6 +151,7 @@
     </ClCompile>
     <ClCompile Include="TooieRando.cpp" />
     <ClCompile Include="TooieRandoDlg.cpp" />
+    <ClCompile Include="TrickSelector.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CChangeLength.h" />
@@ -187,6 +188,7 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="rnc_deco.h" />
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="TrickSelector.h" />
     <ClInclude Include="Worlds.h" />
   </ItemGroup>
   <ItemGroup>

@@ -69,7 +69,7 @@ public:
 	std::string customCommands = "";
 
 	/// <summary>
-	/// Custom script that will be executed in the gcgame
+	/// Key that will be placed into the logic at the start
 	/// </summary>
 	std::string logicKey = "";
 

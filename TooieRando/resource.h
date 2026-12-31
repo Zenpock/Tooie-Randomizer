@@ -14,6 +14,7 @@
 #define IDD_LOGIC_TRACKER               136
 #define IDD_DIALOG1                     138
 #define IDD_PLANNED_ITEMS_MENU          138
+#define IDD_TRICK_DIALOG                140
 #define IDC_BUTTON1                     1000
 #define IDC_DECOMPRESSFILEBUTTON        1000
 #define IDC_PLANDO_BUTTON               1000
@@ -114,6 +115,7 @@
 #define IDC_LIST1                       1054
 #define IDC_ADD_REQUIRED_KEY            1054
 #define IDC_WORLDSOPENED                1054
+#define IDC_TRICK_LIST                  1054
 #define IDC_LIST2                       1055
 #define IDC_REQUIRED_KEY_LIST           1055
 #define IDC_OWNED_ITEM_LIST             1055
@@ -142,14 +144,16 @@
 #define IDC_IMPORT_PLANNED              1079
 #define IDC_DEBUG_LEVEL                 1080
 #define IDC_PERFORMANCE_CHECK           1081
+#define IDC_VALID_TRICKS                1082
+#define IDC_BUTTON5                     1083
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        140
+#define _APS_NEXT_RESOURCE_VALUE        142
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1082
+#define _APS_NEXT_CONTROL_VALUE         1084
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

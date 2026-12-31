@@ -63,7 +63,7 @@ BOOL LogicTracker::OnInitDialog()
 
 	TooieRandoDlg* pParentDlg = (TooieRandoDlg*)GetParent();
 	pParentDlg->LoadObjects(false);
-
+	pParentDlg->LoadTrickKeys();
 	//pParentDlg->LoadMoves(false);
 	
 	trackerHandler = LogicHandler();
@@ -289,7 +289,13 @@ void LogicTracker::UpdateLists()
 			startingState.KeysInt.insert(std::hash<std::string>{}(data.logicKey));
 		}
 	}
-
+	for (auto trick : pParentDlg->TrickKeys)
+	{
+		if (trick.active)
+		{
+			startingState.KeysInt.insert(std::hash<std::string>{}(trick.key));
+		}
+	}
 	//startingState.Keys.insert((LogicFilePaths[currentLogic]).StartKey);
 	startingState.KeysInt.insert(std::hash<std::string>{}((LogicFilePaths[currentLogic]).StartKey));
 	for (int i = 0; i < obtainedMoves.size(); i++)

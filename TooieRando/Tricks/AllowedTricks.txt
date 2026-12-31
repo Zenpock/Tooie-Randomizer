@@ -1,0 +1,2 @@
+Key:FlapFlipBust,Active:true,TrickName:Flap Flip Beak Bust
+Key:WonderWingJump,Active:true,TrickName:Wonder Wing Jump

@@ -128,6 +128,14 @@ public:
 	unsigned char ReturnASCIIChar(unsigned char asciiByte);
 	CString strROMPath;
 	CString gameNameStr;
+
+	struct TrickKey {
+		bool active = true;
+		std::string key = "";
+		std::string trickName = "";
+	};
+	static std::vector<TrickKey> TrickKeys;
+
 	static std::vector<OptionData> OptionObjects;
 	int assetTableStart;
 	int syscallTableStart;
@@ -197,6 +205,7 @@ public:
 	std::unordered_map<int,LogicGroup> LogicGroups;
 	void TooieRandoDlg::LoadEntrances(bool useGameData = true);
 	void TooieRandoDlg::LoadPlando(std::string path = PlandoSettingsFile);
+	void TooieRandoDlg::LoadTrickKeys(std::string path = TrickSettingsFile);
 	void TooieRandoDlg::ConnectWarp(int entrance, int exit);
 	void TooieRandoDlg::RandomizeWarps(LogicHandler::AccessibleThings& state);
 	void TooieRandoDlg::SetMovePrice(int source, int price);
@@ -252,6 +261,7 @@ public:
 	afx_msg void OnBnClickedDebugToggle();
 	afx_msg void OnEnChangeDebugLevel();
 	afx_msg void OnBnClickedPerformanceCheck();
+	afx_msg void OnBnClickedValidTricks();
 };
 
 UINT RandomizationThread(LPVOID pParam);
